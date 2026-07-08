@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>I'm Truly Sorry 🤍</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black: #030303;
+    --black-soft: #0c0c0e;
+    --panel: #101012;
+    --white: #ffffff;
+    --white-soft: #f4f3ef;
+    --silver: #b9b8bd;
+    --line: rgba(255,255,255,0.14);
+    --glow: rgba(255,255,255,0.45);
+    --font-hand: 'Great Vibes', cursive;
+    --font-serif: 'Cormorant Garamond', serif;
+    --font-clean: 'Poppins', sans-serif;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background: radial-gradient(ellipse at top, #0d0d10 0%, #030303 60%, #000 100%);
+    color: var(--white-soft);
+    font-family: var(--font-clean);
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+
+  body.locked{ overflow:hidden; height:100vh; }
+
+  ::selection{ background: rgba(255,255,255,0.25); }
+
+  a, button{ font-family: inherit; }
+
+  /* ---------- Ambient glow texture ---------- */
+  .grain{
+    position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.05; mix-blend-mode:overlay;
+    background-image: radial-gradient(circle at 20% 30%, #fff 0, transparent 1px),
+                       radial-gradient(circle at 70% 80%, #fff 0, transparent 1px),
+                       radial-gradient(circle at 40% 60%, #fff 0, transparent 1px);
+    background-size: 140px 140px;
+  }
+
+  /* ---------- Floating hearts background ---------- */
+  #bgHearts{
+    position:fixed; inset:0; z-index:2; pointer-events:none; overflow:hidden;
+  }
+  .heart-particle{
+    position:absolute;
+    bottom:-40px;
+    color: var(--white);
+    opacity:.7;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,.85)) drop-shadow(0 0 14px rgba(255,255,255,.35));
+    animation-name: floatUp, sway;
+    animation-timing-function: linear, ease-in-out;
+    animation-iteration-count: 1, infinite;
+    will-change: transform, opacity;
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(0); opacity:0; }
+    8%{ opacity:.75; }
+    92%{ opacity:.55; }
+    100%{ transform: translateY(-115vh); opacity:0; }
+  }
+  @keyframes sway{
+    0%, 100%{ margin-left: 0px; }
+    50%{ margin-left: 26px; }
+  }
+
+  /* ================= ENVELOPE INTRO ================= */
+  #envelopeScreen{
+    position:fixed; inset:0; z-index:50;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 50% 40%, #0e0e10 0%, #020202 75%);
+    transition: opacity 1s ease, visibility 1s ease;
+  }
+  #envelopeScreen.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+
+  .intro-caption{
+    font-family: var(--font-hand);
+    font-size: clamp(28px, 6vw, 46px);
+    color: var(--white-soft);
+    margin-bottom: 34px;
+    text-shadow: 0 0 18px rgba(255,255,255,.35);
+    letter-spacing: .5px;
+    opacity:0;
+    animation: fadeInSlow 1.6s ease forwards .3s;
+  }
+  @keyframes fadeInSlow{ to{ opacity:1; } }
+
+  .envelope-wrap{
+    perspective: 1200px;
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .envelope{
+    position:relative;
+    width: min(78vw, 340px);
+    height: min(52vw, 225px);
+  }
+
+  .env-body{
+    position:absolute; inset:0;
+    background: linear-gradient(145deg, #141416, #060607);
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 70px rgba(0,0,0,.7), 0 0 40px rgba(255,255,255,.04) inset;
+    overflow:hidden;
+  }
+  .env-body::before, .env-body::after{
+    content:""; position:absolute; top:0; width:0; height:0;
+    border-top: 60px solid transparent;
+  }
+  /* subtle side creases for realism */
+  .env-crease-l, .env-crease-r{
+    position:absolute; bottom:0; width:52%; height:60%;
+    background: linear-gradient(135deg, transparent 48%, rgba(255,255,255,.05) 50%, transparent 52%);
+  }
+  .env-crease-l{ left:0; } .env-crease-r{ right:0; transform: scaleX(-1); }
+
+  .flap{
+    position:absolute; top:0; left:0; width:100%; height:60%;
+    background: linear-gradient(160deg, #1a1a1d, #08080a);
+    clip-path: polygon(0 0, 100% 0, 50% 92%);
+    transform-origin: top center;
+    transition: transform 1.1s cubic-bezier(.6,.05,.3,1);
+    border-bottom: 1px solid var(--line);
+    z-index: 6;
+  }
+  .flap.open{ transform: rotateX(178deg); }
+
+  .wax-seal{
+    position:absolute; top: 42%; left:50%; transform: translate(-50%,-50%);
+    width: 58px; height:58px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #fff, #d9d9d9 55%, #b8b8b8 100%);
+    box-shadow: 0 0 22px rgba(255,255,255,.55), 0 4px 10px rgba(0,0,0,.5);
+    display:flex; align-items:center; justify-content:center;
+    z-index: 8;
+    transition: transform .5s ease, opacity .5s ease;
+  }
+  .wax-seal svg{ width:26px; height:26px; fill:#111; }
+  .wax-seal.crack{ transform: translate(-50%,-50%) scale(1.6) rotate(15deg); opacity:0; }
+
+  .letter{
+    position:absolute; left:6%; bottom:6px; width:88%; height:78%;
+    background: linear-gradient(160deg, #17171a, #0a0a0c);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    box-shadow: 0 -6px 30px rgba(255,255,255,.05);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    padding: 14px;
+    z-index: 4;
+    transition: transform 1.3s cubic-bezier(.5,0,.2,1), opacity 1s ease;
+  }
+  .letter p{
+    font-family: var(--font-hand);
+    font-size: clamp(18px, 4vw, 26px);
+    color: var(--silver);
+    line-height:1.4;
+  }
+  .letter.slide{ transform: translateY(-165%) scale(1.02); opacity:0; }
+
+  .tap-hint{
+    margin-top: 28px;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--silver);
+    opacity:.7;
+    animation: pulseHint 2s ease-in-out infinite;
+  }
+  @keyframes pulseHint{ 0%,100%{ opacity:.4; } 50%{ opacity:.9; } }
+
+  /* mute / music toggle */
+  .music-toggle{
+    position:fixed; bottom:22px; right:22px; z-index:60;
+    width:46px; height:46px; border-radius:50%;
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:var(--white-soft); font-size:18px;
+    transition: transform .25s ease, background .25s ease;
+  }
+  .music-toggle:hover{ transform: scale(1.08); background: rgba(255,255,255,.12); }
+  .music-toggle:focus-visible{ outline: 1px solid var(--white); outline-offset:3px; }
+
+  /* ================= STORY / SECTIONS ================= */
+  main{ position:relative; z-index:3; }
+
+  section.page{
+    min-height: 100vh;
+    width:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding: 90px 22px;
+    position:relative;
+    text-align:center;
+  }
+
+  .glass-card{
+    max-width: 620px;
+    width:100%;
+    background: rgba(255,255,255,0.045);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    backdrop-filter: blur(18px) saturate(120%);
+    -webkit-backdrop-filter: blur(18px) saturate(120%);
+    box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 40px rgba(255,255,255,.03) inset;
+    padding: clamp(30px, 6vw, 56px);
+  }
+
+  .reveal{
+    opacity:0; transform: translateY(36px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .reveal.in{ opacity:1; transform: translateY(0); }
+
+  h1.title{
+    font-family: var(--font-hand);
+    font-size: clamp(38px, 7vw, 64px);
+    color: var(--white);
+    text-shadow: 0 0 22px rgba(255,255,255,.35);
+    margin-bottom: 22px;
+    letter-spacing: .5px;
+  }
+
+  p.message{
+    font-family: var(--font-serif);
+    font-size: clamp(17px, 2.4vw, 21px);
+    line-height:1.85;
+    color: var(--white-soft);
+    font-weight:400;
+    white-space: pre-line;
+  }
+
+  .eyebrow{
+    font-family: var(--font-clean);
+    font-size:11px;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    color: var(--silver);
+    opacity:.65;
+    margin-bottom:16px;
+    display:block;
+  }
+
+  .scroll-cue{
+    margin-top: 46px;
+    display:inline-flex; flex-direction:column; align-items:center; gap:8px;
+    color: var(--white-soft);
+    text-decoration:none;
+    cursor:pointer; background:none; border:none;
+    font-family: var(--font-clean);
+    font-size:12px; letter-spacing:3px; text-transform:uppercase;
+    opacity:.8;
+  }
+  .scroll-cue .arrow{
+    width:34px; height:34px; border-radius:50%;
+    border: 1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 0 18px rgba(255,255,255,.15);
+    animation: bob 2s ease-in-out infinite;
+    font-size:16px;
+  }
+  @keyframes bob{ 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(8px); } }
+  .scroll-cue:focus-visible .arrow, .scroll-cue:hover .arrow{ box-shadow: 0 0 26px rgba(255,255,255,.35); }
+
+  /* ---------- Page 3: choice ---------- */
+  #page3{ overflow:hidden; }
+  .question{
+    font-family: var(--font-hand);
+    font-size: clamp(34px, 8vw, 58px);
+    color: var(--white);
+    text-shadow: 0 0 26px rgba(255,255,255,.4);
+    margin-bottom: 54px;
+    line-height:1.25;
+  }
+
+  .choice-row{
+    display:flex; gap: 28px; justify-content:center; align-items:center; flex-wrap:wrap;
+    position:relative;
+  }
+
+  .choice-btn{
+    font-family: var(--font-clean);
+    font-weight:500;
+    font-size: 16px;
+    letter-spacing:1px;
+    padding: 16px 38px;
+    border-radius: 50px;
+    border: 1px solid var(--line);
+    cursor:pointer;
+    color: var(--white);
+    background: rgba(255,255,255,.06);
+    backdrop-filter: blur(10px);
+    transition: transform .3s ease, box-shadow .3s ease, background .3s ease, left .28s ease, top .28s ease;
+  }
+  #yesBtn{
+    box-shadow: 0 0 0 rgba(255,255,255,0);
+    animation: yesGlow 2.4s ease-in-out infinite;
+  }
+  @keyframes yesGlow{
+    0%,100%{ box-shadow: 0 0 14px rgba(255,255,255,.15); }
+    50%{ box-shadow: 0 0 30px rgba(255,255,255,.45); }
+  }
+  #yesBtn:hover{ transform: scale(1.08); background: rgba(255,255,255,.14); }
+  #yesBtn:active{ transform: scale(.97); }
+
+  #noBtn{
+    position: fixed;
+    z-index: 40;
+  }
+  #noBtn.armed{ position:fixed; }
+
+  .choice-hint{
+    margin-top: 30px;
+    font-size:12px;
+    color: var(--silver);
+    opacity:.55;
+    letter-spacing:1px;
+  }
+
+  /* heart burst */
+  .burst-heart{
+    position:fixed; z-index:70; pointer-events:none; color:var(--white);
+    filter: drop-shadow(0 0 8px rgba(255,255,255,.8));
+    font-size: 20px;
+    animation: burstOut 1s ease-out forwards;
+  }
+  @keyframes burstOut{
+    0%{ transform: translate(0,0) scale(.6); opacity:1; }
+    100%{ transform: translate(var(--bx), var(--by)) scale(1.1); opacity:0; }
+  }
+
+  /* ---------- Final page ---------- */
+  #page4{ display:none; }
+  #page4.show{ display:flex; }
+
+  .final-heart{
+    font-size: clamp(70px, 14vw, 120px);
+    color:var(--white);
+    filter: drop-shadow(0 0 30px rgba(255,255,255,.55)) drop-shadow(0 0 60px rgba(255,255,255,.25));
+    animation: pulseHeart 2.2s ease-in-out infinite;
+    margin-bottom: 12px;
+  }
+  @keyframes pulseHeart{ 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.08); } }
+
+  .the-end{
+    margin-top: 40px;
+    font-family: var(--font-hand);
+    font-size: clamp(30px, 6vw, 48px);
+    color: var(--white);
+    opacity:0;
+    text-shadow: 0 0 24px rgba(255,255,255,.4);
+    transition: opacity 2s ease;
+  }
+  .the-end.show{ opacity:1; }
+
+  #fallingHearts{
+    position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; display:none;
+  }
+  #fallingHearts.active{ display:block; }
+  .fall-heart{
+    position:absolute; top:-40px; color:var(--white);
+    filter: drop-shadow(0 0 8px rgba(255,255,255,.7));
+    animation-name: fallDown;
+    animation-timing-function: linear;
+    opacity:.8;
+  }
+  @keyframes fallDown{
+    to{ transform: translateY(115vh) rotate(30deg); opacity:0; }
+  }
+
+  footer.brand{
+    position:relative; z-index:3;
+    text-align:center; padding: 30px 10px 50px;
+    font-size:11px; letter-spacing:3px; text-transform:uppercase;
+    color: var(--silver); opacity:.4;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:520px){
+    .choice-row{ gap:20px; }
+    .choice-btn{ padding:14px 28px; font-size:14px; }
+    .glass-card{ border-radius:18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: .001ms !important; animation-iteration-count:1 !important; transition-duration:.2s !important; }
+  }
+</style>
+</head>
+<body class="locked">
+
+  <div class="grain"></div>
+  <div id="bgHearts" aria-hidden="true"></div>
+
+  <!-- ================= ENVELOPE INTRO ================= -->
+  <div id="envelopeScreen">
+    <div class="intro-caption">A letter for you</div>
+
+    <div class="envelope-wrap" id="envelopeWrap" role="button" tabindex="0" aria-label="Open the letter">
+      <div class="envelope">
+        <div class="env-body">
+          <div class="env-crease-l"></div>
+          <div class="env-crease-r"></div>
+        </div>
+        <div class="letter" id="letter">
+          <p>For you,<br>whenever you're ready to read it...</p>
+        </div>
+        <div class="flap" id="flap"></div>
+        <div class="wax-seal" id="waxSeal">
+          <svg viewBox="0 0 32 29"><path d="M16 29 2.6 16.8C-2 12.4 0.4 3.9 6.8 2.3c3.4-.9 7 .4 9.2 3.4 2.2-3 5.8-4.3 9.2-3.4 6.4 1.6 8.8 10.1 4.2 14.5L16 29z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="tap-hint">Tap the seal to open</div>
+  </div>
+
+  <button class="music-toggle" id="musicToggle" aria-label="Toggle soft music" title="Soft music">♪</button>
+
+  <!-- ================= STORY ================= -->
+  <main>
+
+    <!-- PAGE 1 -->
+    <section class="page" id="page1">
+      <div class="glass-card reveal">
+        <span class="eyebrow">Page One</span>
+        <h1 class="title">I'm Truly Sorry 🤍</h1>
+        <p class="message">I'm sorry if my words or actions ever hurt you.
+That was never my intention.
+You mean so much to me, and I never want to lose your smile.
+Please read this letter until the end.</p>
+      </div>
+      <button class="scroll-cue" onclick="document.getElementById('page2').scrollIntoView({behavior:'smooth'})">
+        <span>Scroll Down</span>
+        <span class="arrow">↓</span>
+      </button>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section class="page" id="page2">
+      <div class="glass-card reveal">
+        <span class="eyebrow">Page Two</span>
+        <h1 class="title">From My Heart</h1>
+        <p class="message">Every memory with you is precious.
+If I made a mistake, I sincerely apologize.
+Everyone makes mistakes, but not everyone is lucky enough to get another chance.
+I'm hoping you'll give me that chance.
+Your forgiveness would mean the world to me.</p>
+      </div>
+      <button class="scroll-cue" onclick="document.getElementById('page3').scrollIntoView({behavior:'smooth'})">
+        <span>Scroll Down</span>
+        <span class="arrow">↓</span>
+      </button>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section class="page" id="page3">
+      <div class="reveal">
+        <span class="eyebrow">Page Three</span>
+        <h1 class="question">Will you accept<br>my apology?</h1>
+        <div class="choice-row">
+          <button class="choice-btn" id="yesBtn">🤍 YES</button>
+          <button class="choice-btn" id="noBtn">🖤 NO</button>
+        </div>
+        <p class="choice-hint">(one of these buttons really doesn't want to be pressed)</p>
+      </div>
+    </section>
+
+    <!-- PAGE 4 (FINAL) -->
+    <section class="page" id="page4">
+      <div id="fallingHearts" aria-hidden="true"></div>
+      <div class="reveal in">
+        <div class="final-heart">❤</div>
+        <h1 class="title">Thank You For Forgiving Me ❤️</h1>
+        <div class="glass-card" style="margin-top:24px;">
+          <p class="message">Thank you for giving my heart another chance.
+Your forgiveness means more than words can ever express.
+I promise to cherish you, respect your feelings, and never stop trying to make you smile.
+No matter what happens, you'll always have a special place in my heart.
+Thank you... 🤍</p>
+        </div>
+        <div class="the-end" id="theEnd">The End ❤️</div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="brand">made with a quiet heart</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Floating background hearts (always on) ---------------- */
+  const bgLayer = document.getElementById('bgHearts');
+  const HEART_CHARS = ['🤍','❤','♡'];
+  function spawnBgHeart(){
+    const el = document.createElement('span');
+    el.className = 'heart-particle';
+    el.textContent = HEART_CHARS[Math.floor(Math.random()*HEART_CHARS.length)];
+    const size = 10 + Math.random()*22;
+    const left = Math.random()*100;
+    const duration = 9 + Math.random()*9;
+    const swayDur = 3 + Math.random()*3;
+    el.style.left = left + 'vw';
+    el.style.fontSize = size + 'px';
+    el.style.animationDuration = duration + 's, ' + swayDur + 's';
+    el.style.opacity = (0.35 + Math.random()*0.45).toFixed(2);
+    bgLayer.appendChild(el);
+    setTimeout(()=> el.remove(), duration*1000 + 200);
+  }
+  setInterval(spawnBgHeart, 550);
+  for(let i=0;i<12;i++) setTimeout(spawnBgHeart, i*180);
+
+  /* ---------------- Ambient "music" (Web Audio, no samples) ---------------- */
+  let audioCtx = null, masterGain = null, musicOn = false, oscNodes = [];
+  function startMusic(){
+    if(audioCtx) { resumeMusic(); return; }
+    try{
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0;
+      masterGain.connect(audioCtx.destination);
+
+      const freqs = [130.81, 164.81, 196.00]; // soft C-E-G pad
+      freqs.forEach((f, i)=>{
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = f;
+        const g = audioCtx.createGain();
+        g.gain.value = 0.22 / (i+1);
+        // gentle vibrato
+        const lfo = audioCtx.createOscillator();
+        lfo.frequency.value = 0.15 + i*0.05;
+        const lfoGain = audioCtx.createGain();
+        lfoGain.gain.value = 1.5;
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(); lfo.start();
+        oscNodes.push(osc, lfo);
+      });
+      masterGain.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 2.5);
+      musicOn = true;
+      updateMusicIcon();
+    }catch(e){ /* audio unsupported, silently ignore */ }
+  }
+  function resumeMusic(){
+    if(!audioCtx) return;
+    audioCtx.resume();
+    masterGain.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 1);
+    musicOn = true;
+    updateMusicIcon();
+  }
+  function pauseMusic(){
+    if(!audioCtx) return;
+    masterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + .6);
+    musicOn = false;
+    updateMusicIcon();
+  }
+  function updateMusicIcon(){
+    const btn = document.getElementById('musicToggle');
+    btn.textContent = musicOn ? '♪' : '♫̶';
+    btn.style.opacity = musicOn ? '1' : '.5';
+  }
+  document.getElementById('musicToggle').addEventListener('click', ()=>{
+    if(!audioCtx){ startMusic(); return; }
+    musicOn ? pauseMusic() : resumeMusic();
+  });
+
+  /* ---------------- Envelope open sequence ---------------- */
+  const envelopeWrap = document.getElementById('envelopeWrap');
+  const envelopeScreen = document.getElementById('envelopeScreen');
+  const flap = document.getElementById('flap');
+  const waxSeal = document.getElementById('waxSeal');
+  const letter = document.getElementById('letter');
+  let opened = false;
+
+  function openEnvelope(){
+    if(opened) return;
+    opened = true;
+    startMusic();
+
+    waxSeal.classList.add('crack');
+    setTimeout(()=> flap.classList.add('open'), 150);
+    setTimeout(()=> letter.classList.add('slide'), 800);
+    setTimeout(()=>{
+      envelopeScreen.classList.add('hide');
+      document.body.classList.remove('locked');
+      document.getElementById('page1').scrollIntoView({behavior:'smooth'});
+    }, 2000);
+  }
+  envelopeWrap.addEventListener('click', openEnvelope);
+  envelopeWrap.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openEnvelope(); }
+  });
+
+  /* ---------------- Reveal-on-scroll ---------------- */
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting) entry.target.classList.add('in');
+    });
+  }, { threshold: 0.25 });
+  revealEls.forEach(el => io.observe(el));
+
+  /* ---------------- NO button: forever elusive ---------------- */
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const margin = 60;
+
+  function dodge(){
+    const w = noBtn.offsetWidth || 140;
+    const h = noBtn.offsetHeight || 50;
+    const maxX = window.innerWidth - w - margin;
+    const maxY = window.innerHeight - h - margin;
+    const x = margin + Math.random() * Math.max(0, maxX - margin);
+    const y = margin + Math.random() * Math.max(0, maxY - margin);
+    noBtn.style.left = x + 'px';
+    noBtn.style.top = y + 'px';
+  }
+
+  function placeInitial(){
+    // put NO button near the yes button initially, then it becomes fixed & escapes
+    const rect = yesBtn.getBoundingClientRect();
+    noBtn.style.position = 'fixed';
+    noBtn.style.left = (rect.right + 24) + 'px';
+    noBtn.style.top = rect.top + 'px';
+  }
+
+  window.addEventListener('load', ()=> setTimeout(placeInitial, 50));
+  window.addEventListener('resize', ()=>{ if(noBtn.dataset.armed) dodge(); });
+
+  ['mouseenter','touchstart','pointerdown','focus'].forEach(evt=>{
+    noBtn.addEventListener(evt, (e)=>{
+      noBtn.dataset.armed = '1';
+      dodge();
+    }, {passive:true});
+  });
+  noBtn.addEventListener('click', (e)=>{
+    e.preventDefault();
+    dodge();
+  });
+  noBtn.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); dodge(); }
+  });
+
+  /* ---------------- YES button: heart explosion + reveal final page ---------------- */
+  function burstHearts(x, y){
+    for(let i=0;i<26;i++){
+      const h = document.createElement('span');
+      h.className = 'burst-heart';
+      h.textContent = Math.random() > 0.5 ? '❤' : '🤍';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 80 + Math.random()*160;
+      h.style.setProperty('--bx', Math.cos(angle)*dist + 'px');
+      h.style.setProperty('--by', Math.sin(angle)*dist + 'px');
+      h.style.left = x + 'px';
+      h.style.top = y + 'px';
+      h.style.fontSize = (14 + Math.random()*16) + 'px';
+      document.body.appendChild(h);
+      setTimeout(()=> h.remove(), 1100);
+    }
+  }
+
+  let fallingInterval = null;
+  function startFallingHearts(){
+    const layer = document.getElementById('fallingHearts');
+    layer.classList.add('active');
+    fallingInterval = setInterval(()=>{
+      const h = document.createElement('span');
+      h.className = 'fall-heart';
+      h.textContent = Math.random() > 0.5 ? '❤' : '🤍';
+      const size = 10 + Math.random()*20;
+      const duration = 6 + Math.random()*6;
+      h.style.left = Math.random()*100 + 'vw';
+      h.style.fontSize = size + 'px';
+      h.style.animationDuration = duration + 's';
+      layer.appendChild(h);
+      setTimeout(()=> h.remove(), duration*1000 + 200);
+    }, 220);
+  }
+
+  yesBtn.addEventListener('click', ()=>{
+    const rect = yesBtn.getBoundingClientRect();
+    burstHearts(rect.left + rect.width/2, rect.top + rect.height/2);
+    yesBtn.disabled = true;
+    yesBtn.style.pointerEvents = 'none';
+
+    setTimeout(()=>{
+      const page4 = document.getElementById('page4');
+      page4.classList.add('show');
+      page4.scrollIntoView({behavior:'smooth'});
+      startFallingHearts();
+      setTimeout(()=> document.getElementById('theEnd').classList.add('show'), 2600);
+    }, 850);
+  });
+
+})();
+</script>
+</body>
+</html>
